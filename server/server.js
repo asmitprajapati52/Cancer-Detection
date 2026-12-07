@@ -7,10 +7,13 @@ const dns = require('dns');
 // Force Node to use Google DNS instead of 127.0.0.1
 dns.setServers(['8.8.8.8', '8.8.4.4']);
 
+const mongoose = require('mongoose');
 const connectDB = require('./config/db');
 const User = require('./models/User');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
+
+const JWT_SECRET = process.env.JWT_SECRET || 'your_jwt_secret_key';
 
 // Scan routes
 const scanRoutes = require('./routes/scan');
@@ -39,6 +42,9 @@ app.use('/api/scan', scanRoutes);
 
 // REGISTER
 app.post('/api/auth/register', async (req, res) => {
+    if (mongoose.connection.readyState !== 1) {
+        return res.status(503).json({ message: 'Database unavailable. Please ensure MongoDB is running.' });
+    }
     try {
         const { email, password, name } = req.body;
 
@@ -68,6 +74,9 @@ app.post('/api/auth/register', async (req, res) => {
 
 // LOGIN
 app.post('/api/auth/login', async (req, res) => {
+    if (mongoose.connection.readyState !== 1) {
+        return res.status(503).json({ message: 'Database unavailable. Please ensure MongoDB is running.' });
+    }
     try {
         const { email, password } = req.body;
 
@@ -87,7 +96,7 @@ app.post('/api/auth/login', async (req, res) => {
 
         const token = jwt.sign(
             { id: user._id },
-            process.env.JWT_SECRET,
+            JWT_SECRET,
             { expiresIn: '1d' }
         );
 
@@ -111,6 +120,14 @@ app.post('/api/auth/login', async (req, res) => {
 
 const PORT = process.env.PORT || 5000;
 
-app.listen(PORT, () => {
+const server = app.listen(PORT, () => {
     console.log(`🚀 Server running on port ${PORT}`);
+});
+
+server.on('error', (err) => {
+    if (err.code === 'EADDRINUSE') {
+        console.error(`❌ Port ${PORT} is already in use by another process.`);
+    } else {
+        console.error(`❌ Server error: ${err.message}`);
+    }
 });

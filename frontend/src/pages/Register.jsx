@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
+import { apiService } from '../services/api';
 
 const Register = () => {
   const navigate = useNavigate();
@@ -18,19 +19,7 @@ const Register = () => {
 
     try {
       // 🚀 Hit Register API
-      const response = await fetch('https://cancer-detection-q383.onrender.com/api/auth/register', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ name, email, password }),
-      });
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.message || 'Registration failed!');
-      }
+      await apiService.registerUser(name, email, password);
 
       // ✅ Register successfully hote hi login page par redirect kar do
       navigate("/login");

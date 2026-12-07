@@ -3,7 +3,7 @@ import io
 import uvicorn
 import numpy as np
 from PIL import Image
-from fastapi import FastAPI, File, UploadFile
+from fastapi import FastAPI, File, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 import tensorflow as tf
 
@@ -21,7 +21,7 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-MODEL_PATH = "model.h5"
+MODEL_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "model.h5")
 model = None
 
 @app.on_event("startup")
@@ -38,6 +38,8 @@ def read_root():
 @app.post("/predict")
 async def predict(file: UploadFile = File(...)):
     global model
+    if model is None:
+        raise HTTPException(status_code=503, detail="ML model is not loaded yet.")
     
     # 1. Image read karna
     contents = await file.read()

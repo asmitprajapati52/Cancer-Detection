@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useScan } from '../context/ScanContext';
-import { apiService } from '../services/api'; // 🚀 Real API import ki
+import { apiService, getAssetUrl } from '../services/api'; // 🚀 Real API import ki
 import Loader from '../components/common/Loader'; // Tera banaya loader
 
 const ScanMole = () => {
@@ -40,7 +40,7 @@ const ScanMole = () => {
           date: new Date(createdAt).toLocaleDateString(),
           disease: prediction, // Real detection text from h5 model
           confidence: `${Number(confidence).toFixed(1)}%`, // Formatting numbers smoothly
-          image: `https://cancer-detection-q383.onrender.com${imageUrl}` // Backend local address check static serve
+          image: getAssetUrl(imageUrl) // Backend address static serve
         };
 
         setResult(scanData);

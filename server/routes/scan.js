@@ -5,8 +5,11 @@ const path = require('path');
 const fs = require('fs');
 const axios = require('axios');
 const FormData = require('form-data');
+const mongoose = require('mongoose');
 const Scan = require('../models/Scan'); // Exact Path Sahi Hai ✅
 const { protect } = require('../authMiddleware'); // Exact Path Sahi Hai ✅
+
+const FASTAPI_URL = (process.env.FASTAPI_URL || 'http://127.0.0.1:8000').replace(/\/+$/, '');
 
 // 📂 Ensure 'uploads' folder automatically ban jaye server root me
 const uploadDir = path.join(__dirname, '../uploads');
@@ -40,6 +43,9 @@ const upload = multer({ // middleware
 // 🔬 POST: /api/scan/upload
 router.post('/upload', protect, upload.single('image'), async (req, res) => { // api
   try {
+    if (mongoose.connection.readyState !== 1) {
+      return res.status(503).json({ message: 'Database unavailable. Please ensure MongoDB is running.' });
+    }
     if (!req.file) {
       return res.status(400).json({ message: 'Please upload an image!' });
     }
@@ -52,7 +58,7 @@ router.post('/upload', protect, upload.single('image'), async (req, res) => { //
     formData.append('file', fs.createReadStream(absolutePath));
 
     // 📡 Hit FastAPI Server
-    const fastApiResponse = await axios.post('http://127.0.0.1:8000/predict', formData, {
+    const fastApiResponse = await axios.post(`${FASTAPI_URL}/predict`, formData, {
       headers: {
         ...formData.getHeaders(),
       },

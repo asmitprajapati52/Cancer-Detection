@@ -1,6 +1,7 @@
 import React, { useState } from 'react'; 
 import { useNavigate, Link } from 'react-router-dom'; // 🚀 Link import kar liya hai
 import useAuth from '../hooks/useAuth';
+import { apiService } from '../services/api';
 
 const Login = () => {
   const { Login: loginContext } = useAuth(); 
@@ -18,19 +19,7 @@ const Login = () => {
     setLoading(true);
 
     try {
-      const response = await fetch('https://cancer-detection-q383.onrender.com/api/auth/login', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ email, password }),
-      });
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.message || 'Login failed!');
-      }
+      const data = await apiService.loginUser(email, password);
 
       localStorage.setItem('token', data.token);
       localStorage.setItem('user', JSON.stringify(data.user));
